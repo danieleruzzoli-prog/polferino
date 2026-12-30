@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f2354">
+<title>Polferino</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="cert.css">
+<script src="tema.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1 id="titolo">Automontata</h1>
+  <a id="btn-mappa" class="top-btn" target="_blank" rel="noopener noreferrer" hidden>Mappa</a>
+  <button id="btn-nuovo" class="top-btn" type="button">Nuovo</button>
+</header>
+
+<main id="main">
+  <nav id="passi" class="passi" aria-label="Passi del modulo"></nav>
+
+  <section data-vista="auto/1">
+    <div class="card">
+      <h2>Servizio</h2>
+      <label>Il sottoscritto<input data-f="sottoscritto" autocomplete="off" autocapitalize="words" placeholder="Grado, cognome e nome"></label>
+      <div class="due">
+        <label>PERID<input data-f="periodo" autocomplete="off" inputmode="numeric" placeholder="Es. 123456"></label>
+        <label>Mese<select data-f="mese" data-elenco="mesi"></select></label>
+      </div>
+      <label>Comandato in missione a<select data-f="missione_a" data-elenco="localita"></select></label>
+    </div>
+    <div class="card">
+      <h2>Mezzo</h2>
+      <div id="mezzi" class="chips"></div>
+      <div class="due">
+        <label>Tipo<input data-f="tipo_macchina" autocomplete="off" autocapitalize="words" placeholder="Es. Fiat Panda"></label>
+        <label>Targa<input data-f="targa" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      </div>
+      <button id="salva-mezzo" class="btn leggero" type="button">Ricorda questo mezzo</button>
+    </div>
+    <div class="card">
+      <h2>Chilometri</h2>
+      <div class="due">
+        <label>Iniziali<input data-f="km_iniziali" class="mono" inputmode="decimal" autocomplete="off"></label>
+        <label>Finali<input data-f="km_finali" class="mono" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p id="km-esito" class="esito" role="status"></p>
+    </div>
+  </section>
+
+  <section data-vista="auto/2" hidden>
+    <div class="card">
+      <h2>Andata</h2>
+      <div class="due">
+        <label>Da<select data-f="itin1_da" data-elenco="localita"></select></label>
+        <label>A<select data-f="itin1_a" data-elenco="localita"></select></label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Ritorno</h2>
+      <button id="inverti" class="btn leggero" type="button">Inverti l'andata</button>
+      <div class="due">
+        <label>Da<select data-f="itin2_da" data-elenco="localita"></select></label>
+        <label>A<select data-f="itin2_a" data-elenco="localita"></select></label>
+      </div>
+    </div>
+  </section>
+
+  <section data-vista="auto/3" hidden>
+    <div id="orari"></div>
+  </section>
+
+  <section data-vista="auto/4" hidden>
+    <div id="controlli"></div>
+    <div class="card" id="riepilogo"></div>
+    <div class="card">
+      <h2>Certificato</h2>
+      <label class="spunta"><input type="checkbox" id="km-doc"> Scrivi i km nelle annotazioni</label>
+      <div class="azioni">
+        <button class="btn primario" id="pdf" type="button">Stampa o salva PDF</button>
+        <button class="btn" id="word" type="button">Scarica Word</button>
+        <button class="btn" id="condividi" type="button">Condividi testo</button>
+        <button class="btn" id="copia" type="button">Copia testo</button>
+      </div>
+      <details id="anteprima"><summary>Anteprima del modulo A4</summary><div class="foglio"><div id="cert"></div></div></details>
+    </div>
+  </section>
+
+  <section data-vista="scorta" hidden>
+    <div class="card">
+      <h2>Servizio</h2>
+      <div class="due">
+        <label>Treno<input data-s="treno" class="mono" autocomplete="off" placeholder="Es. 12710"></label>
+        <label>Data<input data-s="data" type="date"></label>
+      </div>
+      <div class="due">
+        <label>Salita<select data-s="da" data-elenco="localita"></select></label>
+        <label>Discesa<select data-s="a" data-elenco="localita"></select></label>
+      </div>
+      <div class="due">
+        <label>Inizio<input data-s="inizio" type="time"></label>
+        <label>Fine<input data-s="fine" type="time"></label>
+      </div>
+      <label>Note<textarea data-s="note" rows="3" placeholder="Ritardi, anomalie. Evita nomi e dati di persone."></textarea></label>
+      <div class="azioni"><button class="btn" id="condividi-scorta" type="button">Condividi testo</button></div>
+    </div>
+    <div class="card">
+      <h2>Treni e coincidenze</h2>
+      <p class="nota">Orari e ritardi li inserisci tu: l'app non scarica dati dal vivo.</p>
+      <div id="treni"></div>
+      <form id="nuovo-treno">
+        <label>Numero treno<input id="t-num" class="mono" inputmode="numeric" autocomplete="off"></label>
+        <div class="due">
+          <label>Partenza<input id="t-par" type="time"></label>
+          <label>Arrivo<input id="t-arr" type="time"></label>
+        </div>
+        <button class="btn" type="submit">Aggiungi treno</button>
+      </form>
+    </div>
+  </section>
+
+  <section data-vista="altro" hidden>
+    <div class="card">
+      <h2>Aspetto</h2>
+      <label>Tema<select id="tema"><option value="">Come il telefono</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></label>
+    </div>
+    <div class="card">
+      <h2>Mappa itinerario</h2>
+      <label>Link<input id="mappa" type="url" autocomplete="off" placeholder="https://www.google.com/maps/…"></label>
+      <p class="nota">Il link resta su questo telefono. Il pulsante Mappa compare in alto.</p>
+    </div>
+    <div class="card">
+      <h2>Mezzi ricordati</h2>
+      <div id="elenco-mezzi"></div>
+    </div>
+    <div class="card">
+      <h2>Località aggiunte</h2>
+      <div id="elenco-localita"></div>
+    </div>
+    <div class="card" id="card-installa" hidden>
+      <h2>Installa</h2>
+      <button class="btn primario" id="installa" type="button">Aggiungi alla schermata Home</button>
+    </div>
+    <div class="card">
+      <h2>Dati</h2>
+      <p class="nota">Tutto resta in questo telefono, non cifrato, e nulla viene inviato finché non usi Condividi. Strumento personale, non ufficiale.</p>
+      <button class="btn pericolo" id="cancella-tutto" type="button">Cancella tutti i dati</button>
+    </div>
+  </section>
+</main>
+
+<div id="avanti-bar" class="avanti">
+  <button class="btn" id="indietro" type="button">Indietro</button>
+  <button class="btn primario" id="avanti" type="button">Avanti</button>
+</div>
+
+<nav class="tabs" aria-label="Sezioni">
+  <a href="#auto/1" data-tab="auto"><svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4M4 12h16M4 16h16v2.5h-3V16M4 16v2.5h3V16"/></svg>Automontata</a>
+  <a href="#scorta" data-tab="scorta"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM5 11h14M12 3v8M8 17l-2 4M16 17l2 4M8.5 14h.01M15.5 14h.01"/></svg>Scorta</a>
+  <a href="#altro" data-tab="altro"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg>Impostazioni</a>
+</nav>
+
+<div id="toast" role="status" hidden><span></span><button type="button" hidden>Annulla</button></div>
+<dialog id="dlg"><form method="dialog"><h2></h2><p></p><input autocomplete="off" autocapitalize="words" hidden><div class="due"><button class="btn" value="no" formnovalidate>Annulla</button><button class="btn primario" value="si">Conferma</button></div></form></dialog>
+</body>
+</html>
